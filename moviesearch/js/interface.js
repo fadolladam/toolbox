@@ -63,7 +63,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const count = grid.querySelectorAll(':scope > [role="button"]').length;
         const label = grid.id === 'movieGrid' ? document.getElementById('movieResultCount') : grid.id === 'eztvGrid' ? document.getElementById('tvResultCount') : null;
         if (label) label.textContent = count ? `${count} ${grid.id === 'movieGrid' ? 'movies' : 'series'} on this page` : 'Browse the library';
-        if (grid.id === 'tmdb-content') updateWelcome(grid);
         if (grid.id.startsWith('tmdb')) paginateDiscovery(grid);
     }
     function paginateDiscovery(grid) {
@@ -83,22 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         button.onclick = () => { visible += 20; reveal(); };
         reveal();
-    }
-    let postersReady = false;
-    function updateWelcome(grid) {
-        if (postersReady) return;
-        const images = [...grid.querySelectorAll('img')].filter(img => img.src.startsWith('https://image.tmdb.org/') && !img.src.endsWith('null')).slice(0, 3);
-        if (images.length < 3) return;
-        const target = document.getElementById('welcomePosters');
-        target.replaceChildren(...images.map(image => {
-            const img = image.cloneNode(false);
-            img.alt = '';
-            img.removeAttribute('onerror');
-            img.loading = 'eager';
-            img.decoding = 'async';
-            return img;
-        }));
-        postersReady = true;
     }
     document.querySelectorAll('.poster-grid').forEach(grid => {
         enhanceGrid(grid);
