@@ -22,12 +22,11 @@ window.initMovies = function() {
     let ytsCurrentQuality = 'all';
     let ytsCurrentGenre = 'all';
     let ytsCurrentSortBy = 'date_added';
-    let ytsCurrentLimit = 6;
+    let ytsCurrentLimit = Number(limitFilter.value) || 20;
 
     const tmdbContent = document.getElementById('tmdb-content');
     const tmdbButtons = document.querySelectorAll('.tmdb-btn');
     const tmdbYearSelect = document.getElementById('tmdbYearSelect');
-    const TMDB_API_KEY = '91db3cd652f82bf70319270e3edd4e5d';
     let tmdbCurrentMovieData = [];
     let tmdbCurrentApiType = 'popular';
 
@@ -52,7 +51,7 @@ window.initMovies = function() {
         const url = `${YTS_API_BASE_URL}list_movies.json?${params.toString()}`;
 
         try {
-            const response = await fetch(url);
+            const response = await mediaFetch(url);
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
             const data = await response.json();
 
@@ -121,7 +120,7 @@ window.initMovies = function() {
 
         const url = `${YTS_API_BASE_URL}movie_details.json?movie_id=${movieId}&with_images=true&with_cast=true`;
         try {
-            const response = await fetch(url);
+            const response = await mediaFetch(url);
             if (!response.ok) throw new Error('Failed to fetch details');
             const data = await response.json();
             if (data.status === 'ok') {
@@ -182,8 +181,8 @@ window.initMovies = function() {
         }
 
         try {
-            const url = `https://api.themoviedb.org/3/find/${imdbId}?api_key=${TMDB_API_KEY}&external_source=imdb_id`;
-            const response = await fetch(url);
+            const url = `https://api.themoviedb.org/3/find/${imdbId}?external_source=imdb_id`;
+            const response = await mediaFetch(url);
             const data = await response.json();
             
             if (data.movie_results && data.movie_results.length > 0 && data.movie_results[0].poster_path) {
@@ -235,7 +234,7 @@ window.initMovies = function() {
         let allResults = [];
         for (let page = 1; page <= 5; page++) {
             try {
-                const response = await fetch(`${baseUrl}${endpoint}?api_key=${TMDB_API_KEY}&language=en-US&page=${page}`);
+                const response = await mediaFetch(`${baseUrl}${endpoint}?language=en-US&page=${page}`);
                 const data = await response.json();
                 allResults = allResults.concat(data.results);
                 if (allResults.length >= 100) break;

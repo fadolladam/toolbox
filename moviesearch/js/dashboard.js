@@ -1,75 +1,40 @@
-// Dashboard navigation & state persistence for Movie & TV Series Browser
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize movie & series functionality
-    if (typeof window.initMovies === 'function') {
-        window.initMovies();
-    }
-    if (typeof window.initSeries === 'function') {
-        window.initSeries();
-    }
-    
-    const sidebarLinks = document.querySelectorAll('.sidebar-link');
-    const contentSections = document.querySelectorAll('.content-section');
+// Initialize only the visible browser; the TV library loads when first opened.
+document.addEventListener('DOMContentLoaded', () => {
+    const initialized = new Set();
+    const links = document.querySelectorAll('.sidebar-link');
+    const sections = document.querySelectorAll('.content-section');
+    const validTabs = new Set(['movie-search', 'tv-series']);
 
-    function activateTab(targetId) {
-        if (!targetId) return;
-        const targetSection = document.getElementById(targetId);
-        if (!targetSection) return;
-
-        sidebarLinks.forEach(l => {
-            if (l.getAttribute('data-target') === targetId) {
-                l.classList.add('active');
-            } else {
-                l.classList.remove('active');
-            }
+    function activateTab(targetId, { updateUrl = true } = {}) {
+        if (!validTabs.has(targetId)) return;
+        sections.forEach(section => {
+            const active = section.id === targetId;
+            section.classList.toggle('active', active);
+            section.hidden = !active;
         });
-
-        contentSections.forEach(s => {
-            if (s.id === targetId) {
-                s.classList.add('active');
-            } else {
-                s.classList.remove('active');
-            }
+        links.forEach(link => {
+            const active = link.dataset.target === targetId;
+            link.classList.toggle('active', active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
         });
-
-        // Persist state in URL hash and LocalStorage
-        if (window.location.hash !== `#${targetId}`) {
-            history.replaceState(null, '', `#${targetId}`);
+        if (!initialized.has(targetId)) {
+            initialized.add(targetId);
+            if (targetId === 'movie-search') window.initMovies?.();
+            else window.initSeries?.();
         }
-        localStorage.setItem('activeTab', targetId);
+        if (updateUrl && location.hash !== `#${targetId}`) history.replaceState(null, '', `#${targetId}`);
+        try { localStorage.setItem('activeTab', targetId); } catch { /* Browsing works without storage. */ }
+        document.dispatchEvent(new CustomEvent('media-tab-change', { detail: targetId }));
     }
     window.activateTab = activateTab;
-
-    // Handle sidebar navigation clicks
-    sidebarLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            const targetId = this.getAttribute('data-target');
-            activateTab(targetId);
-        });
-    });
-
-    // Restore active tab on page refresh or load
-    function restoreSavedTab() {
-        const hashTab = window.location.hash.replace('#', '').trim();
-        const storedTab = localStorage.getItem('activeTab');
-        
-        if (hashTab && document.getElementById(hashTab)) {
-            activateTab(hashTab);
-        } else if (storedTab && document.getElementById(storedTab)) {
-            activateTab(storedTab);
-        } else {
-            activateTab('movie-search');
-        }
-    }
-
-    restoreSavedTab();
-
-    // Listen to hash changes (e.g. browser back/forward buttons)
-    window.addEventListener('hashchange', function() {
-        const hashTab = window.location.hash.replace('#', '').trim();
-        if (hashTab && document.getElementById(hashTab)) {
-            activateTab(hashTab);
-        }
-    });
+    links.forEach(link => link.addEventListener('click', event => {
+        event.preventDefault();
+        activateTab(link.dataset.target);
+    }));
+    let saved;
+    try { saved = localStorage.getItem('activeTab'); } catch { /* Use the default tab. */ }
+    const hash = location.hash.slice(1);
+    activateTab(validTabs.has(hash) ? hash : validTabs.has(saved) ? saved : 'movie-search', { updateUrl: Boolean(hash) });
+    window.addEventListener('hashchange', () => activateTab(location.hash.slice(1)));
 });

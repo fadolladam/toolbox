@@ -20,7 +20,6 @@ window.initSeries = function() {
     const tmdbTvYearSelect = document.getElementById('tmdbTvYearSelect');
 
     const EZTV_API_BASE_URL = 'https://eztvx.to/api/get-torrents';
-    const TMDB_API_KEY = '91db3cd652f82bf70319270e3edd4e5d';
 
     let eztvCurrentPage = 1;
     let eztvCurrentLimit = 20;
@@ -89,7 +88,7 @@ window.initSeries = function() {
         }
 
         try {
-            const res = await fetch(`https://api.themoviedb.org/3/find/tt${cleanId}?api_key=${TMDB_API_KEY}&external_source=imdb_id`);
+            const res = await mediaFetch(`https://api.themoviedb.org/3/find/tt${cleanId}?external_source=imdb_id`);
             const data = await res.json();
             if (data.tv_results && data.tv_results.length > 0 && data.tv_results[0].poster_path) {
                 const url = `https://image.tmdb.org/t/p/w500${data.tv_results[0].poster_path}`;
@@ -138,7 +137,7 @@ window.initSeries = function() {
         const url = `${EZTV_API_BASE_URL}?${params.toString()}`;
 
         try {
-            const response = await fetch(url);
+            const response = await mediaFetch(url);
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
             const data = await response.json();
 
@@ -303,8 +302,8 @@ window.initSeries = function() {
         if (/^(tt)?\d+$/i.test(query)) {
             const cleanId = cleanImdbId(query);
             try {
-                const findUrl = `https://api.themoviedb.org/3/find/tt${cleanId}?api_key=${TMDB_API_KEY}&external_source=imdb_id`;
-                const findRes = await fetch(findUrl);
+                const findUrl = `https://api.themoviedb.org/3/find/tt${cleanId}?external_source=imdb_id`;
+                const findRes = await mediaFetch(findUrl);
                 const findData = await findRes.json();
                 
                 let show = null;
@@ -347,13 +346,13 @@ window.initSeries = function() {
 
         // Otherwise, search show title via TMDB /search/tv
         try {
-            const searchUrl = `https://api.themoviedb.org/3/search/tv?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}`;
-            const response = await fetch(searchUrl);
+            const searchUrl = `https://api.themoviedb.org/3/search/tv?query=${encodeURIComponent(query)}`;
+            const response = await mediaFetch(searchUrl);
             const data = await response.json();
 
             if (data.results && data.results.length > 0) {
                 const show = data.results[0];
-                const extResponse = await fetch(`https://api.themoviedb.org/3/tv/${show.id}/external_ids?api_key=${TMDB_API_KEY}`);
+                const extResponse = await mediaFetch(`https://api.themoviedb.org/3/tv/${show.id}/external_ids`);
                 const extData = await extResponse.json();
 
                 if (extData && extData.imdb_id) {
@@ -445,8 +444,8 @@ window.initSeries = function() {
         try {
             let showMeta = null;
             try {
-                const tmdbFindUrl = `https://api.themoviedb.org/3/find/tt${imdbId}?api_key=${TMDB_API_KEY}&external_source=imdb_id`;
-                const metaRes = await fetch(tmdbFindUrl);
+                const tmdbFindUrl = `https://api.themoviedb.org/3/find/tt${imdbId}?external_source=imdb_id`;
+                const metaRes = await mediaFetch(tmdbFindUrl);
                 const metaData = await metaRes.json();
                 if (metaData.tv_results && metaData.tv_results.length > 0) {
                     showMeta = metaData.tv_results[0];
@@ -456,7 +455,7 @@ window.initSeries = function() {
             }
 
             const eztvUrl = `${EZTV_API_BASE_URL}?imdb_id=${imdbId}&limit=100`;
-            const eztvRes = await fetch(eztvUrl);
+            const eztvRes = await mediaFetch(eztvUrl);
             const eztvData = await eztvRes.json();
             activeModalTorrents = eztvData.torrents || [];
             activeModalQualityFilter = 'all';
@@ -616,14 +615,12 @@ window.initSeries = function() {
 
                 const primary = epReleases[0];
                 const altCount = epReleases.length - 1;
-                const torrentFileUrl = `torrent_proxy.php?hash=${primary.hash}`;
                 const qTag = detectQuality(primary);
                 const collapseId = `ep-collapse-${sNum}-${epKey}`;
 
                 let altRowsHtml = '';
                 if (altCount > 0) {
                     altRowsHtml = epReleases.slice(1).map(alt => {
-                        const altProxyUrl = `torrent_proxy.php?hash=${alt.hash}`;
                         const altQ = detectQuality(alt);
                         return `
                             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-2.5 bg-gray-800/80 hover:bg-gray-800 rounded-md text-xs border-l-2 border-indigo-500 gap-2">
@@ -639,9 +636,6 @@ window.initSeries = function() {
                                 <div class="flex items-center gap-2 shrink-0">
                                     <a href="${alt.magnet_url}" class="bg-green-600 hover:bg-green-700 text-white text-[11px] font-semibold py-1 px-2.5 rounded transition-colors flex items-center gap-1">
                                         <i class="fas fa-magnet"></i> Magnet
-                                    </a>
-                                    <a href="${altProxyUrl}" download="${alt.title || alt.filename}.torrent" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold py-1 px-2.5 rounded transition-colors flex items-center gap-1">
-                                        <i class="fas fa-file-download"></i> .torrent
                                     </a>
                                 </div>
                             </div>
@@ -667,9 +661,6 @@ window.initSeries = function() {
                             <div class="flex items-center gap-2 shrink-0">
                                 <a href="${primary.magnet_url}" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 shadow-sm">
                                     <i class="fas fa-magnet"></i> Magnet
-                                </a>
-                                <a href="${torrentFileUrl}" download="${primary.title || primary.filename}.torrent" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-1.5 px-3 rounded-md transition-colors flex items-center gap-1.5 shadow-sm">
-                                    <i class="fas fa-file-download"></i> .torrent
                                 </a>
                             </div>
                         </div>
@@ -761,7 +752,7 @@ window.initSeries = function() {
         if (tmdbTvContent) tmdbTvContent.innerHTML = '<p class="col-span-full text-center text-lg text-gray-500 py-6">Loading TV Shows from TMDB...</p>';
 
         try {
-            const response = await fetch(`${baseUrl}${endpoint}?api_key=${TMDB_API_KEY}&language=en-US&page=1`);
+            const response = await mediaFetch(`${baseUrl}${endpoint}?language=en-US&page=1`);
             const data = await response.json();
             tmdbTvCurrentData = data.results || [];
             filterTMDBTvByYear();
@@ -810,8 +801,8 @@ window.initSeries = function() {
 
         try {
             const [showRes, extRes] = await Promise.all([
-                fetch(`https://api.themoviedb.org/3/tv/${tmdbId}?api_key=${TMDB_API_KEY}`),
-                fetch(`https://api.themoviedb.org/3/tv/${tmdbId}/external_ids?api_key=${TMDB_API_KEY}`)
+                mediaFetch(`https://api.themoviedb.org/3/tv/${tmdbId}`),
+                mediaFetch(`https://api.themoviedb.org/3/tv/${tmdbId}/external_ids`)
             ]);
             const show = await showRes.json();
             const extData = await extRes.json();

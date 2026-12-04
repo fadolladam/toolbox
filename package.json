@@ -1,0 +1,13 @@
+{
+  "name": "toolbox",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tailwindcss -c tailwind.config.cjs -i moviesearch/styles/utilities.css -o moviesearch/assets/utilities.css --minify && node scripts/build.mjs",
+    "check": "node --check moviesearch/js/api.js && node --check moviesearch/movies.js && node --check moviesearch/series.js && node --check moviesearch/js/dashboard.js && node --check moviesearch/js/interface.js && node --test tests/movie-ui.test.cjs && node --test tests/server.test.cjs",
+    "dev": "node --env-file-if-exists=.env.local scripts/dev.cjs"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
+  }
+}
