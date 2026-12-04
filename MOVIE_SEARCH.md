@@ -1,6 +1,6 @@
 # Movie Search
 
-Toolbox now lives at `/Users/fadolla-mini/Developer/vercel-project/toolbox`, with its existing `.git` history and uncommitted changes preserved.
+Toolbox now lives at `/Users/fadolla-mini/Developer/vercel-project/toolbox-vercel`, with its existing Git history preserved.
 
 ## Preview and checks
 
@@ -27,9 +27,9 @@ Open http://127.0.0.1:4180/moviesearch/index.html. Local preview uses the same N
 
 `npm run check` covers lazy initialization, navigation state, blocked storage, HTTP failures, explicit abort signals and request deadlines. Browser checks covered widths 320, 390, 768, 1024 and 1440; discovery pagination, search empty/error states, filter reset, keyboard movie details, focus restoration, mobile navigation and TV empty state were exercised with intercepted test responses. Live YTS/TMDB movie data also loaded. Third-party poster hosts can time out; the original poster fallback remains in place.
 
-## Existing workspace state
+## Workspace cleanup
 
-Before this work, Toolbox had uncommitted changes and deleted HTML entry points for the hub, MailForge and Phone Validator, along with deleted deployment/documentation files. Those unrelated deletions are preserved. Movie Search was rebuilt as requested. No attempt was made to rebuild the other tools.
+The full suite now has maintained source for the Hub, MailForge and Phone Validator. The build copies current source directly. Obsolete Docker files, the PHP proxy, old shared JavaScript and duplicate font assets were removed after replacing their active uses. Inter is shared from `shared/fonts/`.
 
 ## Deployment
 
@@ -37,8 +37,8 @@ GitHub `main` is connected to the existing Vercel `toolbox` project. `npm run bu
 
 `TMDB_API_KEY` is a protected Vercel environment variable for production and preview. Browser scripts contain no key and call the same-origin proxy, which only permits supported TMDB paths and parameters.
 
-The build retains the committed Hub, MailForge and Phone Validator pages. If those pages are absent in this working copy, local builds read the Git snapshot without restoring the deleted source files. Their deletions are not part of the Movie Search release.
+The build includes the current Hub, MailForge and Phone Validator source. These pages are responsive and process their input in the browser.
 
-Production aliases: https://toolbox-deck.vercel.app and https://toolbox-rose-one.vercel.app. For rollback, restore the previous production deployment `dpl_3EjS1rtZ5VD7qB3CM8XM5Fo5rFdM` in Vercel. No DNS changes are needed.
+Production aliases: https://toolbox-deck.vercel.app and https://toolbox-rose-one.vercel.app. For rollback, use the deployment recorded in the root `README.md`. No DNS changes are needed.
 
-Publishing checks: `npm run build` and `npm run check` (12 tests), anonymous production browser checks, and verification that the Hub and other tools still load. Third-party provider availability remains outside this app’s control.
+Publishing checks: `npm run build` and `npm run check` (19 tests), anonymous production browser checks, and verification that the Hub and other tools still load. Third-party provider availability remains outside this app’s control.

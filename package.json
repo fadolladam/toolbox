@@ -1,10 +1,10 @@
 {
-  "name": "toolbox",
+  "name": "toolbox-vercel",
   "private": true,
   "version": "1.0.0",
   "scripts": {
     "build": "tailwindcss -c tailwind.config.cjs -i moviesearch/styles/utilities.css -o moviesearch/assets/utilities.css --minify && node scripts/build.mjs",
-    "check": "node --check moviesearch/js/api.js && node --check moviesearch/movies.js && node --check moviesearch/series.js && node --check moviesearch/js/dashboard.js && node --check moviesearch/js/interface.js && node --test tests/movie-ui.test.cjs && node --test tests/server.test.cjs",
+    "check": "node --check moviesearch/js/api.js && node --check moviesearch/movies.js && node --check moviesearch/series.js && node --check moviesearch/js/dashboard.js && node --check moviesearch/js/interface.js && node --test tests/movie-ui.test.cjs && node --test tests/server.test.cjs && node --check mailforge/app.js && node --check phone-validator/app.js && node --test tests/tools.test.cjs",
     "dev": "node --env-file-if-exists=.env.local scripts/dev.cjs"
   },
   "devDependencies": {

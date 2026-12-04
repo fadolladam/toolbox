@@ -1,71 +1,43 @@
-# Toolbox — Developer & Web Utilities Suite
+# Toolbox Vercel
 
-An all-in-one suite of browser-based utilities with an integrated navigation directory.
+Three responsive browser tools hosted on Vercel:
 
-## Included Tools
+- **[MailForge](https://toolbox-deck.vercel.app/mailforge/)** — generate sample email records, copy text, and export Excel files. It does not create email accounts.
+- **[Phone Validator](https://toolbox-deck.vercel.app/phone-validator/)** — clean phone lists, inspect known country/carrier prefixes, filter, and export CSV. Checks are heuristic and do not verify active numbers or current carrier ownership.
+- **[Movie Search](https://toolbox-deck.vercel.app/moviesearch/)** — browse movies and TV releases with YTS, EZTV and TMDB.
 
-1. **Phone Validator** (`/phone-validator/`)
-   - Advanced filterable batch processor for international phone numbers.
-   - Cleans raw input, validates international phone formats, categorizes by country/carrier.
-   - Export filtered results directly to CSV.
+Local folder: `Developer/vercel-project/toolbox-vercel`. The GitHub repository and Vercel project retain their existing `toolbox` names so public URLs and integrations remain stable.
 
-2. **MailForge** (`/mailforge/`)
-   - Email permutation and list generator with domain-specific column headers.
-   - Multi-provider support (Gmail, Yahoo, Outlook, custom domains).
-   - One-click copy to clipboard and SheetJS Excel (`.xlsx`) export.
+## Development
 
-3. **Movie & TV Search** (`/moviesearch/`)
-   - Media explorer powered by TMDB and YTS endpoints.
-   - Movie search, trending TV series catalog, trailers, and torrent magnets.
-   - Built-in PHP proxy (`torrent_proxy.php`) for seamless downloads.
+Node.js 22+ (production uses Node 26). No database.
 
-## Directory Structure
-
-```text
-toolbox/
-├── index.html                   # Directory Navigation Hub
-├── README.md                    # Documentation
-├── phone-validator/
-│   └── index.html               # Phone Validator utility
-├── mailforge/
-│   └── index.html               # MailForge utility
-└── moviesearch/
-    ├── index.html               # Movie & Series browser UI
-    ├── movies.js                # Movie catalog scripts
-    ├── series.js                # TV series catalog scripts
-    ├── torrent_proxy.php        # Optional PHP torrent proxy
-    └── js/
-        └── dashboard.js         # Navigation and state persistence
+```sh
+npm ci
+cp .env.example .env.local
+# Set TMDB_API_KEY in .env.local for movie discovery.
+npm run build
+npm run check
+npm run dev
 ```
 
-## Running Locally with Docker
+Open http://127.0.0.1:4180/. Local preview serves `dist/`; rebuild after source changes. MailForge and Phone Validator process data in the browser. Excel export loads the existing SheetJS 0.20.0 library on demand; it requires a connection to its CDN. Both tools render user content as text and handle invalid input inline.
 
-Docker Desktop with Compose is required. From this folder, start the single Toolbox
-container:
+## Structure
 
-```bash
-docker compose up -d --build
-```
+- `index.html`: responsive tool hub.
+- `mailforge/`: sample generation core and UI.
+- `phone-validator/`: prefix analysis core and responsive result UI.
+- `moviesearch/`: movie and TV browser, with its existing Tailwind 3 utilities compiled at build time.
+- `shared/`: suite styles, navigation assets and the licensed, self-hosted Inter font.
+- `api/`: Node.js handlers for TMDB requests and validated torrent metadata downloads.
+- `scripts/`: allowlisted static build and local server.
+- `tests/`: browser-tool logic, navigation state and backend boundary checks.
 
-Open the hub at <http://localhost:8119>. The utilities are available at:
+## Publishing and rollback
 
-- Phone Validator: <http://localhost:8119/phone-validator/>
-- MailForge: <http://localhost:8119/mailforge/>
-- Movie & TV Search: <http://localhost:8119/moviesearch/>
+Pushing `main` to `fadolladam/toolbox` triggers the existing Vercel `toolbox` project. `vercel.json` builds static output into `dist/` and deploys the Node.js API handlers. `TMDB_API_KEY` is a protected production/preview environment variable. Keep `.env.local` outside Git.
 
-The container runs PHP's development web server as a non-root user. This serves the
-static pages and enables `moviesearch/torrent_proxy.php`. No database or application
-secrets are configured. Movie and TV data, posters, and downloads still rely on their
-existing external APIs; external API availability and browser-side API restrictions
-are not verified by the local health check.
+The old PHP proxy and Docker files are removed. The legacy `/moviesearch/torrent_proxy.php` URL remains a rewrite to the Node handler for old links. Current browser requests use `/api/torrent`. Static builds read current source directly and never resurrect missing files from Git history.
 
-```bash
-# Check status and health
-docker compose ps
-
-# Follow logs
-docker compose logs -f web
-
-# Stop the Toolbox container
-docker compose stop
-```
+To roll back this release, restore deployment `dpl_GfeKLZG1ws8Nrh8a7dyB3Vy4uQys` in Vercel. No DNS changes are needed. See `MOVIE_SEARCH.md` for source behavior and provider limits.
